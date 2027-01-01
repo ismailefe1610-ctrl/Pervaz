@@ -26,8 +26,8 @@ using Path = System.IO.Path;
 [assembly: AssemblyTitle("Pervaz Kurulumu")]
 [assembly: AssemblyProduct("Pervaz")]
 [assembly: AssemblyDescription("Pervaz canlı duvar kağıdı kurulumu")]
-[assembly: AssemblyVersion("1.6.0.0")]
-[assembly: AssemblyFileVersion("1.6.0.0")]
+[assembly: AssemblyVersion("1.7.0.0")]
+[assembly: AssemblyFileVersion("1.7.0.0")]
 
 namespace PervazKurulum
 {

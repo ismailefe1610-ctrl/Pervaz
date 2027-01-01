@@ -16,8 +16,8 @@ using static Pervaz.Native;
 [assembly: AssemblyTitle("Pervaz")]
 [assembly: AssemblyProduct("Pervaz")]
 [assembly: AssemblyDescription("Canlı duvar kağıdı")]
-[assembly: AssemblyVersion("1.6.0.0")]
-[assembly: AssemblyFileVersion("1.6.0.0")]
+[assembly: AssemblyVersion("1.7.0.0")]
+[assembly: AssemblyFileVersion("1.7.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace Pervaz

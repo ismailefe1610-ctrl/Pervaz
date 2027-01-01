@@ -7,7 +7,7 @@ export const post = (t, o = {}) => host ? host.postMessage({ t, ...o }) : mock(t
 host?.addEventListener('message', e => emit(e.data.t, e.data));
 
 export const DEFAULTS = {
-  general: { enabled: true, autostart: true, autoUpdate: true, baslangicSoruldu: false, seasonal: false, hotkeys: { burst: 'Ctrl+Shift+D', special: 'Ctrl+Shift+K', pause: 'Ctrl+Shift+P', next: '' }, themeIds: THEMES.map(t => t.id) },
+  general: { enabled: true, autostart: true, autoUpdate: true, uiTheme: 'amber', sonSurum: '', baslangicSoruldu: false, seasonal: false, hotkeys: { burst: 'Ctrl+Shift+D', special: 'Ctrl+Shift+K', pause: 'Ctrl+Shift+P', next: '' }, themeIds: THEMES.map(t => t.id) },
   desktop: { current: 'yilbasi', perMonitor: false, assign: {}, iconSnow: true, mouse: true, click: true, overlay: false, overlayAmount: .45, muzikRenk: false, muzikGuc: .5, muzikVur: true, night: { on: false, from: 22, to: 7, level: .35 } },
   power: { profile: 'balanced', fps: 30, scale: 1, adaptive: true, yuk: true, onFullscreen: 'pause', gameAllScreens: true, onCovered: 'pause', onBattery: 'eco', idleMinutes: 0, apps: [] },
   playlist: { enabled: false, minutes: 30, shuffle: true, items: [] }, widgets: WIDGET_DEFAULTS, weather: { city: false, live: false }, sound: { on: false, volume: .4 }, overrides: {},

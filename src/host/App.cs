@@ -104,7 +104,8 @@ namespace Pervaz
         {
             Current = this; ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
             AppIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-            Store.Load(); Store.SweepMedia(); FirstTheme();
+            Store.Load(); FirstTheme();
+            System.Threading.Tasks.Task.Run(() => { try { Store.SweepMedia(); Guncelle.Temizle(); } catch { } });
             audio = new AudioSpectrum(b => { Kabuk.Sicrat(b); if (audioUsers.Count > 0) ui.Post(_ => { var j = "{\"t\":\"audio\",\"b\":" + Json.Write(b) + "}"; foreach (var w in audioUsers.ToList()) if (!w.IsDisposed) w.PostRaw(j); }, null); });
             medya = Kabuk.Medya = new MediaWatch(t => { Kabuk.ParcaGeldi(t); ui.Post(_ => SendMedia(null), null); });
             Kabuk.Istek = (n, v) => ui.Post(_ => { try { KabukIstegi(n, v); } catch (Exception ex) { Log.Write("istek " + n + ": " + ex); } }, null);
@@ -123,7 +124,6 @@ namespace Pervaz
             rebuild.Tick += (s, e) => { rebuild.Stop(); BuildWindows(); };
             weather = new Weather(w => { foreach (var s in walls.ToList()) if (!s.IsDisposed) SendWeather(s); Kabuk.HavaGeldi(w); if (main != null) SendWeather(main); });
             guncelle = new Guncelle(d => ui.Post(_ => { if (main != null) main.Post(d); }, null), () => main == null);
-            Guncelle.Temizle();
             if (Store.Get("kabukSurum", 0) < 2) // 1.3: ada ve çubuk uygulamaların altında kalır, çubuk Windows çubuğunun yerine geçer
             {
                 if (Store.Get("ada.sakla", "yok") == "yok") Store.Set("ada.sakla", "akilli"); if (Store.Get("cubuk.sakla", "yok") == "yok") Store.Set("cubuk.sakla", "akilli"); Store.Set("cubuk.gorevGizle", true);
@@ -131,9 +131,20 @@ namespace Pervaz
             }
             if (Store.Get("kabukSurum", 0) < 3) { if (Store.Get("ada.acilis", "tikla") != "bekle") Store.Set("ada.acilis", "bekle"); Store.Set("kabukSurum", 3); Store.Save(); } // 1.3.1: ada biraz bekleyince açılır
             ApplySettings(true);
-            if (!Store.Get("cubuk.on", false)) Gorev.GeriGetir(); // önceki çalışma yarıda kaldıysa
-            BuildWindows(); guard.Start(); ShellUpdate(); if (Kabuk.Medya != null) Kabuk.HavaGeldi(weather.Data);
-            if (!args.Contains("--arka")) OnCommand(args.Length == 0 ? "--ac" : string.Join("\n", args));
+            if (!Store.Get("cubuk.on", false)) Gorev.GeriGetir();
+            guard.Start();
+            bool arkaBasla = args.Contains("--arka");
+            var baslaArg = args.Length == 0 ? "--ac" : string.Join("\n", args);
+            ui.Post(async _ =>
+            {
+                if (quitting) return;
+                BuildWindows();
+                if (!arkaBasla) OnCommand(baslaArg);
+                await System.Threading.Tasks.Task.Delay(350);
+                if (quitting) return;
+                ShellUpdate();
+                if (Kabuk.Medya != null) Kabuk.HavaGeldi(weather.Data);
+            }, null);
         }
 
         // ---------------- Pencereler ----------------
@@ -204,7 +215,7 @@ namespace Pervaz
             foreach (var o in overlays) { var st = PowerGuard.Decide(o.Target, true); if (o.PowerKey != st.Key) { o.PowerKey = st.Key; SendPower(o, st); } }
             if (tick % 10 == 0 && walls.Any(w => !Desktop.IsAttached(w.Handle))) { Schedule(); return; }
             foreach (var w in walls) if (Desktop.Covered(w.Handle)) { if (!ortuldu) Log.Write("duvar kağıdı Windows katmanının altında kalmıştı, öne alındı"); ortuldu = true; Desktop.Place(w.Handle, w.Target.Bounds); }
-            if (anyLive && (tick % 5 == 1 || envKey == "")) SendEnv();
+            if (anyLive && (tick % 15 == 1 || envKey == "")) SendEnv();
             if (overlays.Count > 0) SendOverlayEnv();
             cursor.Enabled = anyLive && Store.Get("desktop.mouse", true);
             if (audioUsers.Count > 0 && anyLive || Kabuk.SesIster) audio.Start(); else audio.Stop();

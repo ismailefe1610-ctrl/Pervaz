@@ -15,6 +15,7 @@ namespace Pervaz
     {
         public const string Origin = "https://uygulama.pervaz.example", DataOrigin = "https://veri.pervaz.example";
         static Task<CoreWebView2Environment> envTask;
+        static readonly System.Threading.SemaphoreSlim openGate = new System.Threading.SemaphoreSlim(1, 1);
         protected CoreWebView2Controller Controller;
         readonly Queue<string> pending = new Queue<string>();
         bool pageReady;
@@ -33,11 +34,30 @@ namespace Pervaz
 
         public async Task Open(string page)
         {
-            var env = await Env();
-            if (IsDisposed) return;
-            Controller = await CreateController(env);
-            if (IsDisposed) { Controller.Close(); return; }
-            Controller.Bounds = new Rectangle(Point.Empty, ClientSize);
+            await openGate.WaitAsync();
+            try
+            {
+                if (IsDisposed) return;
+                for (int deneme = 0; ; deneme++)
+                {
+                    try
+                    {
+                        var env = await Env();
+                        if (IsDisposed) return;
+                        Controller = await CreateController(env);
+                        break;
+                    }
+                    catch (COMException ex) when ((uint)ex.ErrorCode == 0x800700AA && deneme < 4)
+                    {
+                        envTask = null;
+                        await Task.Delay(500 * (deneme + 1));
+                        if (IsDisposed) return;
+                    }
+                }
+            }
+            finally { openGate.Release(); }
+            if (IsDisposed) { try { Controller.Close(); } catch { } Controller = null; return; }
+            try { Controller.Bounds = new Rectangle(Point.Empty, ClientSize); } catch { }
             var w = Controller.CoreWebView2;
             w.SetVirtualHostNameToFolderMapping("uygulama.pervaz.example", Paths.Web, CoreWebView2HostResourceAccessKind.DenyCors);
             w.SetVirtualHostNameToFolderMapping("veri.pervaz.example", Paths.Data, CoreWebView2HostResourceAccessKind.Allow);
@@ -82,7 +102,8 @@ namespace Pervaz
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);
-            if (Controller != null && WindowState != FormWindowState.Minimized) Controller.Bounds = new Rectangle(Point.Empty, ClientSize);
+            if (Controller != null && !IsDisposed && WindowState != FormWindowState.Minimized)
+                try { Controller.Bounds = new Rectangle(Point.Empty, ClientSize); } catch { }
         }
         protected override void Dispose(bool disposing)
         {

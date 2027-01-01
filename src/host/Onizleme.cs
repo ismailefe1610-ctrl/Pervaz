@@ -124,7 +124,8 @@ namespace Pervaz
             var normalBr = U.Firca(aktif ? U.C(190, 255, 196, 107) : U.C(36, 255, 255, 255));
             var hoverBr = U.Firca(U.C(255, 255, 196, 107));
 
-            var baslik = Pencereler.Baslik(target);
+            string baslik = "";
+            try { baslik = Pencereler.Baslik(target); } catch { }
             if (string.IsNullOrWhiteSpace(baslik)) baslik = "Pencere";
 
             var kapaBtn = new Border
@@ -263,36 +264,40 @@ namespace Pervaz
             if (hwnd == IntPtr.Zero || kapaniyor) return;
             foreach (var k in kartlar)
             {
-                if (!IsWindow(k.Target)) continue;
-                IntPtr th;
-                if (DwmRegisterThumbnail(hwnd, k.Target, out th) != 0 || th == IntPtr.Zero) continue;
-                thumbs.Add(th);
-                var pt = k.Alan.TranslatePoint(new Point(0, 0), this);
-                int rx = (int)Math.Round(pt.X * dpi) + 1;
-                int ry = (int)Math.Round(pt.Y * dpi) + 1;
-                int rw = Math.Max(16, (int)Math.Round(k.Alan.ActualWidth * dpi) - 2);
-                int rh = Math.Max(16, (int)Math.Round(k.Alan.ActualHeight * dpi) - 2);
-
-                PSIZE sz;
-                if (DwmQueryThumbnailSourceSize(th, out sz) == 0 && sz.x > 0 && sz.y > 0)
+                try
                 {
-                    double oran = Math.Min((double)rw / sz.x, (double)rh / sz.y);
-                    int dw = Math.Max(16, (int)Math.Round(sz.x * oran));
-                    int dh = Math.Max(16, (int)Math.Round(sz.y * oran));
-                    rx += (rw - dw) / 2;
-                    ry += (rh - dh) / 2;
-                    rw = dw;
-                    rh = dh;
+                    if (!IsWindow(k.Target)) continue;
+                    IntPtr th;
+                    if (DwmRegisterThumbnail(hwnd, k.Target, out th) != 0 || th == IntPtr.Zero) continue;
+                    thumbs.Add(th);
+                    var pt = k.Alan.TranslatePoint(new Point(0, 0), this);
+                    int rx = (int)Math.Round(pt.X * dpi) + 1;
+                    int ry = (int)Math.Round(pt.Y * dpi) + 1;
+                    int rw = Math.Max(16, (int)Math.Round(k.Alan.ActualWidth * dpi) - 2);
+                    int rh = Math.Max(16, (int)Math.Round(k.Alan.ActualHeight * dpi) - 2);
+
+                    PSIZE sz;
+                    if (DwmQueryThumbnailSourceSize(th, out sz) == 0 && sz.x > 0 && sz.y > 0)
+                    {
+                        double oran = Math.Min((double)rw / sz.x, (double)rh / sz.y);
+                        int dw = Math.Max(16, (int)Math.Round(sz.x * oran));
+                        int dh = Math.Max(16, (int)Math.Round(sz.y * oran));
+                        rx += (rw - dw) / 2;
+                        ry += (rh - dh) / 2;
+                        rw = dw;
+                        rh = dh;
+                    }
+
+                    var props = new DWM_THUMBNAIL_PROPERTIES
+                    {
+                        dwFlags = 0x1 | 0x4 | 0x8,
+                        rcDestination = new RECT { Left = rx, Top = ry, Right = rx + rw, Bottom = ry + rh },
+                        opacity = 255,
+                        fVisible = true
+                    };
+                    DwmUpdateThumbnailProperties(th, ref props);
                 }
-
-                var props = new DWM_THUMBNAIL_PROPERTIES
-                {
-                    dwFlags = 0x1 | 0x4 | 0x8,
-                    rcDestination = new RECT { Left = rx, Top = ry, Right = rx + rw, Bottom = ry + rh },
-                    opacity = 255,
-                    fVisible = true
-                };
-                DwmUpdateThumbnailProperties(th, ref props);
+                catch (Exception ex) { Log.Write("onizleme: " + ex.Message); }
             }
         }
 

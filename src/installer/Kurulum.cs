@@ -41,7 +41,7 @@ namespace PervazKurulum
             try
             {
                 if (quiet && remove) { Isler.Uninstall(Isler.InstalledDir() ?? AppDomain.CurrentDomain.BaseDirectory, a.Contains("--veriyi-sil"), null); return 0; }
-                if (quiet && update) { Isler.Install(dir, Isler.HasDesktopLink(), Isler.Baslangic(), null); Isler.Launch(dir, a.Contains("--arka") ? "--arka" : ""); return 0; }
+                if (quiet && update) { Isler.Install(dir, Isler.HasDesktopLink(), Isler.Baslangic(), null); Thread.Sleep(500); Isler.Launch(dir, a.Contains("--arka") ? "--arka" : ""); return 0; }
                 if (quiet) { Isler.Install(dir, a.Contains("--masaustu"), a.Contains("--baslangic"), null); return 0; }
             }
             catch (Exception e) { Console.Error.WriteLine(e.Message); return 1; }

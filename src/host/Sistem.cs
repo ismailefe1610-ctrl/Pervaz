@@ -56,7 +56,14 @@ namespace Pervaz
         {
             var m = new MEMORYSTATUSEX { dwLength = 64 }; GlobalMemoryStatusEx(ref m); totalGb = m.ullTotalPhys / 1073741824.0; usedGb = totalGb - m.ullAvailPhys / 1073741824.0; return m.dwMemoryLoad / 100.0;
         }
-        public static double Disk() { try { var d = new System.IO.DriveInfo(Environment.GetFolderPath(Environment.SpecialFolder.Windows).Substring(0, 1)); return 1 - d.AvailableFreeSpace / (double)d.TotalSize; } catch { return 0; } }
+        static double diskVal; static DateTime diskAt;
+        public static double Disk()
+        {
+            if (DateTime.UtcNow - diskAt < TimeSpan.FromSeconds(30)) return diskVal;
+            diskAt = DateTime.UtcNow;
+            try { var d = new System.IO.DriveInfo(Environment.GetFolderPath(Environment.SpecialFolder.Windows).Substring(0, 1)); diskVal = 1 - d.AvailableFreeSpace / (double)d.TotalSize; } catch { }
+            return diskVal;
+        }
         /// <summary>Pil yüzdesi; pil yoksa -1.</summary>
         public static int Battery(out bool plugged) { SYSTEM_POWER_STATUS s; GetSystemPowerStatus(out s); plugged = s.ACLineStatus == 1; return (s.BatteryFlag & 128) != 0 || s.BatteryLifePercent > 100 ? -1 : s.BatteryLifePercent; }
 

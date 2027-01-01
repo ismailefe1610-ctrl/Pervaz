@@ -1,0 +1,7 @@
+cikti/
+*.user
+*.suo
+.vs/
+Thumbs.db
+.DS_Store
+*.log

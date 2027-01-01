@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><style>html,body{margin:0;height:100%;background:linear-gradient(160deg,#2b3f7a,#7a4a8a 60%,#d98a6a)}#c{position:absolute;inset:0}</style><div id=c></div><script type=module>
+import {Widgets,CLOCK_STYLES,WEATHER_STYLES} from './engine/widgets.js'; window.err=''; addEventListener('error',x=>err+=x.message);
+const b=new URLSearchParams(location.search).get('b'), L=b?[...Object.keys(WEATHER_STYLES).map(k=>['hava',{stil:k,renk:'#ffffff'}]),['takvim',{}],['sayac',{hedef:'yilbasi'}],...['modern','zarif','elyazisi','afis'].map(f=>['yazi',{metin:'Merhaba İstanbul',font:f,parla:f=='elyazisi'}])]:Object.keys(CLOCK_STYLES).map((k,i)=>['saat',{stil:k,renk:'#ffffff',renk2:['#ffc46b','#ff4fa8','#52e0ff'][i%3],saniye:i%2==1,tarih:true}]);
+const n=b?4:5; window.w=new Widgets(document.getElementById('c'),{demo:true}); w.setItems(L.map(([type,o],i)=>({id:'q'+i,type,x:(i%n+.5)/n,y:(Math.floor(i/n)+.5)/3,s:b?.62:.72,o}))); window.hazir=1;
+</script>

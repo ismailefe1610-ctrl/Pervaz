@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#33415f;color:#fff;font:12px Segoe UI;display:flex;flex-wrap:wrap;gap:6px;padding:8px}div{text-align:center}</style><script type=module>
+import {PROPS,OUTFITS,BODIES,thumbOf} from './engine/propart.js';
+const q=new URLSearchParams(location.search).get('b'); window.err='';
+const add=(t,o,n,w,h)=>{const d=document.createElement('div');try{const c=thumbOf(t,o,w,h);c.style.width=w+'px';d.append(c)}catch(e){err+=n+': '+e.message+'\n'}d.append(document.createElement('br'),n);document.body.append(d)};
+if(q==='k'){Object.keys(OUTFITS).forEach((k,i)=>add('karakter',{govde:'kar',kiyafet:k},OUTFITS[k].ad,190,262))}
+else if(q==='g'){Object.keys(BODIES).forEach((k,i)=>add('karakter',{govde:k,kiyafet:Object.keys(OUTFITS)[i+1]},BODIES[k].ad,230,310))}
+else for(const [k,p] of Object.entries(PROPS)) if(k!=='karakter') add(k,p.o||{},p.ad,232,200);
+</script>
